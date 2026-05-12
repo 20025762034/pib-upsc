@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIB UPSC Digest</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    background: #f8f9fa;
+    color: #212529;
+  }
+  h1 {
+    color: #0d6efd;
+  }
+  button {
+    background: #0d6efd;
+    color: white;
+    border: none;
+    padding: 0.8rem 1.2rem;
+    font-size: 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 1rem 0;
+  }
+  button:hover {
+    background: #0b5ed7;
+  }
+  .digest {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .article {
+    margin-bottom: 2rem;
+  }
+  .article h2 {
+    font-size: 1.25rem;
+    border-bottom: 2px solid #dee2e6;
+    padding-bottom: 0.3rem;
+    color: #1a1a1a;
+  }
+  .summary {
+    line-height: 1.7;
+    text-align: justify;
+    white-space: pre-line;  /* preserves line breaks we'll add */
+  }
+  .source-link {
+    font-size: 0.85rem;
+    color: #6c757d;
+  }
+  .source-link a {
+    color: #0d6efd;
+    text-decoration: none;
+  }
+  #status {
+    margin: 1rem 0;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+<h1>📰 PIB UPSC Daily Digest</h1>
+<button onclick="refreshDigest()">🔄 Refresh Today's Digest</button>
+<div id="status"></div>
+<div class="digest" id="digestContainer">
+  <p>Click "Refresh" to fetch the latest UPSC-relevant PIB articles.</p>
+</div>
+
+<script>
+  async function refreshDigest() {
+    const container = document.getElementById("digestContainer");
+    const status = document.getElementById("status");
+    status.innerText = "Fetching articles... This may take 30-60 seconds.";
+    container.innerHTML = "<p>Loading...</p>";
+
+    try {
+      const response = await fetch('/fetch');
+      const data = await response.json();
+      const { date, articles } = data;
+
+      if (!articles || articles.length === 0) {
+        container.innerHTML = `<h3>${date}</h3><p>No relevant articles found today.</p>`;
+        status.innerText = "";
+        return;
+      }
+
+      let html = `<h3>${date}</h3>`;
+      articles.forEach((article, idx) => {
+        // Add line breaks after sentences to make it bullet-like
+        let summary = article.summary
+          .replace(/\. /g, '.<br><br>')   // sentence -> sentence + two line breaks
+          .replace(/\n/g, '<br>');
+        html += `
+          <div class="article">
+            <h2>${idx+1}. ${article.title}</h2>
+            <div class="summary">${summary}</div>
+            <div class="source-link"><a href="${article.link}" target="_blank">🔗 Full Press Release</a></div>
+          </div>`;
+      });
+      container.innerHTML = html;
+      status.innerText = `Updated: ${new Date().toLocaleTimeString()}`;
+    } catch (err) {
+      container.innerHTML = "<p>Error fetching digest. Please try again later.</p>";
+      status.innerText = "";
+      console.error(err);
+    }
+  }
+</script>
+</body>
+</html>
